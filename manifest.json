@@ -1,0 +1,9 @@
+{
+  "id": "note-versions",
+  "name": "Note Versions",
+  "version": "0.1.0",
+  "minAppVersion": "1.1.0",
+  "description": "Keep immutable versions of a note inside the same file, and link other notes to a specific version.",
+  "author": "montecristo20205",
+  "isDesktopOnly": true
+}
