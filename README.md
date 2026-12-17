@@ -1,36 +1,21 @@
 # Note Versions
 
-Keep immutable versions of a note inside the same file, and link other notes to a specific point-in-time version.
+Keep immutable versions of a note inside the same Markdown file, and link other notes to a specific version.
 
-## Why Note Versions?
+## The Problem
 
-In Obsidian, when you update a note, every `[[Note]]` link pointing to it automatically reflects the new content. While usually helpful, this breaks historical accuracy when working with living documents—such as recipes, formulas, templates, contracts, specifications, or standard operating procedures (SOPs). If you want to know *which exact version* of a document you used on a past project, that context is lost.
+In Obsidian, when you update a note, every `[[Note A]]` link pointing to it automatically reflects the new content. Over time, you lose track of *which version* of a note a past project, document, or log actually relied on.
 
-**Note Versions** solves this by letting you freeze snapshots of your note at the bottom of the very same file and link directly to those immutable blocks.
+## The Solution
 
-## Features
+**Note Versions** stores snapshots as collapsed callouts inside an `## Archive` section at the end of the same file. Each version gets a stable block ID (`^v1`, `^v2`, ...), so other notes can link directly to the exact snapshot they used—even after the main body of the note changes.
 
-- **Single-File Storage:** No folder clutter. Versions are appended to the bottom of the original note under an `## Archive` heading using folded callouts (`> [!archive]-`).
-- **Block-ID Linking:** Links target unique block IDs (`#^v1`, `#^v2`) rather than headings, ensuring your links never break even if you rename the note or its headings.
-- **No Silent Automation:** The plugin never modifies your files behind your back. Versioning happens only when you explicitly freeze a version or confirm it while linking.
-- **Smart Change Detection:** Ignores minor whitespace or line-ending differences so you don't accidentally create duplicate versions.
-- **Zero Frontmatter Required:** Works out of the box with any Markdown note.
+* **Single file per note:** No clutter from duplicate files.
+* **Schema-free:** Works with any note type (recipes, templates, SOPs, policies, project briefs, contracts) without requiring frontmatter.
+* **Explicit, confirmation-based workflow:** Nothing is silently versioned or modified in the background.
+* **Desktop only** (`isDesktopOnly: true`).
 
-## How to Use
-
-### 1. Freeze a Version
-1. Open the note you want to snapshot.
-2. Open the Command Palette (`Ctrl/Cmd + P`) and run **Note Versions: Freeze version**.
-3. If the current body differs from the last archived version, a new collapsed callout block (e.g., `v1`, `v2`) is added under `## Archive` at the bottom of your note.
-
-### 2. Link to a Specific Version
-1. Place your cursor in the note where you want to insert the link.
-2. Run **Note Versions: Link to a version (with confirmation)** from the Command Palette.
-3. Select the target note (notes that already contain an archive appear at the top of the list).
-4. Select an existing version, or choose **Create new version** if the note has unsaved changes since its last snapshot.
-5. A version-locked link (e.g., `[[Project Brief#^v2|Project Brief v2]]`) is inserted at your cursor.
-
-## How It Looks in Your Note
+## How It Looks
 
 ```markdown
 # Project Brief
@@ -47,25 +32,51 @@ Budget: 5000.
 > Budget: 4000.
 
 ^v1
+
+> [!archive]- v2 (2026-04-02)
+> ...
+
+^v2
 ```
 
-## Known Limitations (v0.1.0)
+In another note, a pinned link looks like:
 
-- **Search, Graph & Backlinks:** Because archived versions live inside the same Markdown file as folded callouts, their text remains searchable in Obsidian's global search, and any links inside archived blocks will still appear in your Graph view and Backlinks pane.
-- **Keep `## Archive` at the Bottom:** The plugin assumes the archive section is at the very end of the note. Avoid writing new content below the archive block, or future versions will be appended beneath that new content.
-- **Desktop Only:** Currently tested and supported on desktop (`isDesktopOnly: true`).
-- **Manual Block IDs:** Do not manually delete the `^vN` block IDs beneath the callouts, as links rely on them to locate specific versions.
+```markdown
+Based on [[Project Brief#^v2|Project Brief v2]]
+```
+
+> **Note:** Frontmatter at the top of the file is excluded from both the body and the archived snapshots, and remains untouched. The `## Archive` section must stay at the end of the note (legacy `## Arşiv` headings are also recognized when reading).
+
+## Commands
+
+Open the Command Palette (`Ctrl/Cmd + P`) to access:
+
+1. **Freeze version** Saves the active note's current body as a new version (`vN`) under `## Archive`. If the content is identical to the latest archived version (ignoring trailing whitespace and extra blank lines), nothing is written.
+
+2. **Link to a version (with confirmation)** Run this in the note where you want to insert a link. Pick a target note (notes with an existing archive appear first), then choose a version—or select *Create new version* if the target note has changed since its last snapshot. Inserts a `[[Note#^vN|Note vN]]` link at the cursor.
+
+   *Tip:* If you accidentally deleted a `^vN` block ID line right after an archived callout, linking to that version automatically restores it (unless a different `^v` ID is in its place, in which case you'll get a warning).
+
+3. **Pin links in this note to versions** Lists all unpinned links in the active note that point to versioned notes (grouped by target and link text). Select a link to pick a version and replace all its identical occurrences in the note. Custom aliases and Markdown link text are preserved. Links inside the note's own `## Archive` section are never modified.
 
 ## Installation
 
-### From Obsidian Community Plugins (Once Approved)
-1. Open **Settings** → **Community plugins**.
-2. Disable Restricted Mode if enabled.
-3. Click **Browse**, search for **Note Versions**, and click **Install**.
-4. Enable the plugin.
-
 ### Manual Installation
-1. Download `main.js` and `manifest.json` from the latest release.
+
+1. Download `main.js` and `manifest.json` from this repository.
 2. Create a folder named `note-versions` inside your vault's `.obsidian/plugins/` directory.
-3. Move both files into that folder.
-4. Reload Obsidian and enable **Note Versions** in **Settings** → **Community plugins**.
+3. Place both files inside `.obsidian/plugins/note-versions/`.
+4. Reload Obsidian and enable **Note Versions** in **Settings → Community plugins**.
+
+No build step is required.
+
+## Known Limitations
+
+* **Search & Graph noise:** Because archived versions live in collapsed callouts within the same file, their text still appears in Obsidian search results, backlinks, and the Graph view.
+* **No diff view:** There is currently no built-in way to compare changes between `v1` and `v2`.
+* **Archive placement:** Keep `## Archive` at the very end of the file; any content added below it may end up above newly appended versions.
+* **Line endings:** Files with `CRLF` line endings may be normalized to `LF` when updated by the plugin.
+
+## License
+
+MIT
