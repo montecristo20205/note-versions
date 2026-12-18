@@ -1,5 +1,7 @@
 # Note Versions
 
+![Freeze and link to a specific note version](https://github.com/user-attachments/assets/ba069d62-16ba-4d24-979d-1791e182ff73)
+
 Keep immutable versions of a note inside the same Markdown file, and link other notes to a specific version.
 
 ## The Problem
@@ -58,6 +60,8 @@ Open the Command Palette (`Ctrl/Cmd + P`) to access:
    *Tip:* If you accidentally deleted a `^vN` block ID line right after an archived callout, linking to that version automatically restores it (unless a different `^v` ID is in its place, in which case you'll get a warning).
 
 3. **Pin links in this note to versions** Lists all unpinned links in the active note that point to versioned notes (grouped by target and link text). Select a link to pick a version and replace all its identical occurrences in the note. Custom aliases and Markdown link text are preserved. Links inside the note's own `## Archive` section are never modified.
+
+![Pin existing unpinned links to versions](https://github.com/user-attachments/assets/c34dc327-6d75-4c06-8d64-8c53b075c180)
 
 ## Installation
 
